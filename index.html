@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VitaPulse — Plataforma de Treino, Saúde & Performance</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <img src="assets/kango.png" alt="Kango Mascote 3D VitaPulse">
+      <div>Vita<span>Pulse</span></div>
+    </a>
+    <div class="topbar-actions">
+      <div class="role-switch">
+        <button id="btnRoleStudent" class="role-btn active" onclick="setRole('student')">Modo Aluno</button>
+        <button id="btnRoleTrainer" class="role-btn" onclick="setRole('trainer')">Modo Personal</button>
+      </div>
+      <a href="landing.html" class="btn">🚀 Landing Page</a>
+      <a href="docs/manual.html" class="btn">📖 Manuais</a>
+      <button id="themeBtn" class="btn" onclick="toggleTheme()">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <nav id="navTabs" class="nav-tabs"></nav>
+
+  <main class="container">
+    <!-- DASHBOARD ALUNO -->
+    <section id="sec-dashboard" class="section active">
+      <div class="kango-banner">
+        <img src="assets/kango.png" alt="Kango 3D">
+        <div>
+          <strong style="font-size:1.1rem;">Olá! Eu sou o Kango 🦘💪</strong>
+          <div class="stat-sub">Seu parceiro de evolução no VitaPulse. Acompanhe treinos, alimentação, smartwatch e medidas em um só lugar.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1rem;">
+        <div id="trainerLinkBox" style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">⌚ Dados do Smartwatch</div>
+            <div id="swMeta" class="stat-sub"></div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="syncSmartwatch()">🔄 Sincronizar Agora</button>
+        </div>
+        <div class="grid grid-4">
+          <div class="card"><div class="stat-label">Passos</div><div id="swSteps" class="stat-value">0</div></div>
+          <div class="card"><div class="stat-label">FC Repouso</div><div id="swHr" class="stat-value">0</div></div>
+          <div class="card"><div class="stat-label">Sono</div><div id="swSleep" class="stat-value">0h</div></div>
+          <div class="card"><div class="stat-label">VFC (HRV)</div><div id="swHrv" class="stat-value">0</div></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card"><div class="stat-label">Treino de Hoje</div><div id="dashWorkouts" class="stat-value">0/0</div><div class="stat-sub">Exercícios concluídos</div></div>
+        <div class="card"><div class="stat-label">Nutrição & Suplementos</div><div id="dashNutri" class="stat-value">0/0</div><div class="stat-sub">Itens registrados hoje</div></div>
+      </div>
+    </section>
+
+    <!-- PAINEL PERSONAL -->
+    <section id="sec-trainer-panel" class="section">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📩 Solicitações de Novos Alunos</div>
+            <span class="badge">PIN: <strong id="trainerPinDisplay">VP-2026</strong></span>
+          </div>
+          <div id="pendingList"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">👥 Alunos Ativos</div></div>
+          <div id="activeStudentsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TREINOS -->
+    <section id="sec-workouts" class="section">
+      <div id="trainerAddWorkoutBox" class="card" style="margin-bottom:1rem; display:none;">
+        <div class="card-header"><div class="card-title">➕ Adicionar Exercício ao Plano</div></div>
+        <form onsubmit="addWorkout(event)">
+          <div class="form-row">
+            <div class="form-group"><label>Exercício</label><input id="wName" required placeholder="Ex: Puxada Frontal"></div>
+            <div class="form-group"><label>Grupo Muscular</label>
+              <select id="wMuscle"><option>Peitoral</option><option>Costas</option><option>Pernas</option><option>Ombros</option><option>Braços</option><option>Core</option></select>
+            </div>
+            <div class="form-group"><label>Ilustração</label>
+              <select id="wSvg"><option value="supino">Supino</option><option value="agachamento">Agachamento</option><option value="remada">Remada</option><option value="generico">Geral</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Séries</label><input id="wSets" type="number" value="4"></div>
+            <div class="form-group"><label>Repetições</label><input id="wReps" value="10-12"></div>
+            <div class="form-group"><label>Carga Inicial (kg)</label><input id="wWeight" type="number" value="40"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0.75rem;"><label>Dicas Técnicas de Execução</label><input id="wTips" placeholder="Postura, cadência, respiração..."></div>
+          <button class="btn btn-primary" type="submit">Salvar Exercício</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">🏋️ Treino Prescrito & Evolução de Carga</div></div>
+        <div id="workoutList"></div>
+      </div>
+    </section>
+
+    <!-- NUTRIÇÃO -->
+    <section id="sec-nutrition" class="section">
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-header"><div class="card-title">➕ Novo Registro (Refeição ou Suplemento)</div></div>
+        <form onsubmit="addNutrition(event)">
+          <div class="form-row">
+            <div class="form-group"><label>Tipo</label><select id="nType"><option>Refeição</option><option>Suplemento</option></select></div>
+            <div class="form-group"><label>Horário</label><input id="nTime" type="time" value="16:00"></div>
+            <div class="form-group"><label>Título</label><input id="nTitle" required placeholder="Ex: Lanche da Tarde"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0.75rem;"><label>Detalhes / Quantidades</label><input id="nDetails" placeholder="Ex: Iogurte natural + aveia + banana"></div>
+          <button class="btn btn-primary" type="submit">Adicionar ao Plano</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">🥗 Checklist Diário</div></div>
+        <div id="nutritionList"></div>
+      </div>
+    </section>
+
+    <!-- PESO & MEDIDAS -->
+    <section id="sec-measures" class="section">
+      <div class="grid grid-4" style="margin-bottom:1rem;">
+        <div class="card"><div class="stat-label">Peso Atual</div><div id="mCurrentWeight" class="stat-value">0 kg</div></div>
+        <div class="card"><div class="stat-label">Meta</div><div id="mGoalWeight" class="stat-value">0 kg</div></div>
+        <div class="card"><div class="stat-label">IMC</div><div id="mBmi" class="stat-value">0</div></div>
+        <div class="card"><div class="stat-label">Variação Total</div><div id="mDiff" class="stat-value">0 kg</div></div>
+      </div>
+      <div class="grid grid-2" style="margin-bottom:1rem;">
+        <div class="card"><div class="card-title" style="margin-bottom:0.75rem;">📉 Evolução de Peso</div><div class="chart-box"><canvas id="weightChart"></canvas></div></div>
+        <div class="card"><div class="card-title" style="margin-bottom:0.75rem;">📏 Circunferências (cm)</div><div class="chart-box"><canvas id="measuresChart"></canvas></div></div>
+      </div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-header"><div class="card-title">➕ Registrar Nova Avaliação</div></div>
+        <form onsubmit="addMeasurement(event)">
+          <div class="form-row">
+            <div class="form-group"><label>Data</label><input id="mDate" type="date"></div>
+            <div class="form-group"><label>Peso (kg)*</label><input id="mWeight" type="number" step="0.1" required></div>
+            <div class="form-group"><label>Cintura (cm)</label><input id="mWaist" type="number" step="0.1"></div>
+            <div class="form-group"><label>Peito (cm)</label><input id="mChest" type="number" step="0.1"></div>
+            <div class="form-group"><label>Quadril (cm)</label><input id="mHip" type="number" step="0.1"></div>
+            <div class="form-group"><label>Braço (cm)</label><input id="mArm" type="number" step="0.1"></div>
+            <div class="form-group"><label>Coxa (cm)</label><input id="mThigh" type="number" step="0.1"></div>
+          </div>
+          <button class="btn btn-primary" type="submit">Salvar Medição</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Histórico de Medidas</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data</th><th>Peso</th><th>Cintura</th><th>Peito</th><th>Quadril</th><th>Braço</th><th>Coxa</th></tr></thead>
+            <tbody id="measuresTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSELHEIRO IA -->
+    <section id="sec-advisor" class="section">
+      <div class="card">
+        <div class="card-header"><div class="card-title">🦘 Conselheiro de Rotina (Kango AI)</div></div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+          <button class="btn btn-sm" onclick="sendAdvisorMsg('Dormi mal hoje, como adapto o treino?')">😴 Dormi mal</button>
+          <button class="btn btn-sm" onclick="sendAdvisorMsg('Só tenho 20 min para treinar hoje')">⏱️ Só tenho 20 min</button>
+          <button class="btn btn-sm" onclick="sendAdvisorMsg('Fugi da dieta no almoço, o que faço?')">🍕 Fugi da dieta</button>
+        </div>
+        <div id="chatBox" class="chat-box">
+          <div class="msg msg-ai">🦘 Olá! Teve algum imprevisto na rotina, no sono ou na dieta? Me conte aqui que eu recalculo seu plano sem culpa!</div>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <input id="advisorInput" placeholder="Descreva sua situação..." onkeydown="if(event.key==='Enter') sendAdvisorMsg()">
+          <button class="btn btn-primary" onclick="sendAdvisorMsg()">Enviar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RELATÓRIOS -->
+    <section id="sec-reports" class="section">
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-header">
+          <div class="card-title">📊 Relatórios Periódicos</div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="window.print()">🖨️ PDF</button>
+            <button class="btn btn-sm" onclick="exportCSV()">📄 CSV</button>
+            <button class="btn btn-sm" onclick="exportJSON()">💾 JSON</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:1rem;">
+          <button class="btn btn-sm period-btn" data-period="diario" onclick="setPeriod('diario')">Diário</button>
+          <button class="btn btn-sm period-btn" data-period="semanal" onclick="setPeriod('semanal')">Semanal</button>
+          <button class="btn btn-sm period-btn" data-period="mensal" onclick="setPeriod('mensal')">Mensal</button>
+          <button class="btn btn-sm period-btn" data-period="trimestral" onclick="setPeriod('trimestral')">Trimestral</button>
+          <button class="btn btn-sm period-btn" data-period="semestral" onclick="setPeriod('semestral')">Semestral</button>
+          <button class="btn btn-sm period-btn" data-period="anual" onclick="setPeriod('anual')">Anual</button>
+        </div>
+        <div class="grid grid-3" style="margin-bottom:1rem;">
+          <div class="card"><div class="stat-label">Aderência</div><div id="repAdherence" class="stat-value">0%</div></div>
+          <div class="card"><div class="stat-label">Média de Sono</div><div id="repSleep" class="stat-value">0h</div></div>
+          <div class="card"><div class="stat-label">Média de Passos</div><div id="repSteps" class="stat-value">0</div></div>
+        </div>
+        <div class="chart-box"><canvas id="reportChart"></canvas></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Execução -->
+  <div id="exerciseModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="card-header">
+        <div id="modalTitle" class="card-title"></div>
+        <button class="btn btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalSvg" style="background:var(--bg); border-radius:12px; padding:1rem; margin-bottom:1rem;"></div>
+      <p id="modalTips" style="font-size:0.92rem; color:var(--text-muted);"></p>
+    </div>
+  </div>
+
+  <!-- Cronômetro Flutuante -->
+  <div class="timer-pill no-print">
+    <span>⏱️ Descanso:</span>
+    <strong id="timerDisplay">60s</strong>
+    <button id="timerBtn" class="btn btn-primary btn-sm" onclick="toggleTimer()">▶</button>
+    <button class="btn btn-sm" onclick="resetTimer()">↺</button>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
