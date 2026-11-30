@@ -8,24 +8,30 @@ Aplicação web responsiva voltada para **Personal Trainers e Alunos**, com o ma
 
 ```text
 vitapulse/
-├── index.html                  # Aplicação principal (Modo Aluno & Modo Personal)
+├── index.html                  # Entrada: escolher "Sou Aluno" ou "Sou Personal"
+├── aluno.html                  # App do Aluno (Hoje, Treino, Nutrição, Medidas, Relatórios, Perfil)
+├── personal.html               # App do Personal (Alunos, Prescrever, Avaliações, Relatórios, Convites)
 ├── landing.html                # Landing Page comercial (5,00 € Aluno / 7,00 €/mês Personal)
 ├── css/
-│   └── style.css               # Estilos responsivos e Tema Claro/Escuro
+│   ├── app.css                 # Estilo das duas versões do app (claro/escuro)
+│   └── style.css               # Estilo da landing page e dos manuais
 ├── js/
-│   ├── data.js                 # Estado inicial, ilustrações SVG e persistência localStorage
-│   ├── charts.js               # Gráficos interativos com Chart.js
-│   └── app.js                  # Lógica de treinos, nutrição, medidas, relatórios e Kango AI
+│   ├── data.js                 # Dados de demonstração, ilustrações e persistência (localStorage)
+│   ├── common.js               # Cálculos, gráficos SVG, Kango e funções partilhadas
+│   ├── aluno.js                # Lógica da versão Aluno
+│   └── personal.js             # Lógica da versão Personal
 ├── assets/
-│   └── kango.png               # Mascote oficial Kango 3D em alta resolução
+│   └── kango.png               # Mascote oficial Kango 3D
 ├── docs/
 │   ├── manual.html             # Central de Manuais
-│   ├── manual-aluno.html       # Manual completo do Aluno (Com/Sem Personal e Vinculação)
-│   └── manual-personal.html    # Manual completo do Personal Trainer
+│   ├── manual-aluno.html       # Manual do Aluno
+│   └── manual-personal.html    # Manual do Personal Trainer
 ├── .gitignore
 ├── LICENSE
 └── README.md
 ```
+
+> As duas versões partilham os mesmos dados no navegador: o que o Personal prescreve em `personal.html` aparece para o aluno em `aluno.html`.
 
 ---
 
