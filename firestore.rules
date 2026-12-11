@@ -1,0 +1,54 @@
+rules_version = '2';
+// Regras do Firestore do VitaPulse. Cole este ficheiro em:
+// Consola do Firebase → Firestore Database → Regras → Publicar.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function memberDoc(tid) { return /databases/$(db)/documents/trainers/$(tid)/members/$(request.auth.uid); }
+    function member(tid) { return signed() && exists(memberDoc(tid)); }
+    function isTrainer(tid) { return member(tid) && get(memberDoc(tid)).data.role == 'trainer'; }
+    function isStudent(tid, sid) { return member(tid) && get(memberDoc(tid)).data.role == 'student' && get(memberDoc(tid)).data.sid == sid; }
+    function validLink(code, tid, sid) {
+      let l = get(/databases/$(db)/documents/links/$(code)).data;
+      return l.tid == tid && l.sid == sid && l.exp > request.time.toMillis();
+    }
+
+    // Personal (conta) — só os aparelhos ligados leem; só o Personal altera
+    match /trainers/{tid} {
+      allow read: if member(tid);
+      allow create: if signed() && request.resource.data.owner == request.auth.uid;
+      allow update: if isTrainer(tid) && request.resource.data.owner == resource.data.owner;
+      allow delete: if false;
+
+      // Aparelhos ligados a esta conta
+      match /members/{uid} {
+        allow read: if isTrainer(tid) || (signed() && request.auth.uid == uid);
+        allow create: if signed() && request.auth.uid == uid && (
+          (request.resource.data.role == 'trainer' &&
+             (get(/databases/$(db)/documents/trainers/$(tid)).data.owner == uid ||
+              validLink(request.resource.data.code, tid, '__trainer__'))) ||
+          (request.resource.data.role == 'student' &&
+             validLink(request.resource.data.code, tid, request.resource.data.sid)));
+        allow update: if false;
+        allow delete: if isTrainer(tid) || (signed() && request.auth.uid == uid);
+      }
+
+      // Alunos: o Personal vê e altera todos; cada aluno só o seu próprio perfil
+      match /students/{sid} {
+        allow read: if isTrainer(tid) || isStudent(tid, sid);
+        allow create, delete: if isTrainer(tid);
+        allow update: if isTrainer(tid) ||
+          (isStudent(tid, sid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['f', 'at']));
+      }
+    }
+
+    // Códigos de acesso (QR): qualquer aparelho com sessão lê um código que conhece; ninguém lista
+    match /links/{code} {
+      allow get: if signed();
+      allow list: if false;
+      allow create: if isTrainer(request.resource.data.tid) && request.resource.data.exp <= request.time.toMillis() + 8 * 86400000;
+      allow delete: if signed() && isTrainer(resource.data.tid);
+      allow update: if false;
+    }
+  }
+}

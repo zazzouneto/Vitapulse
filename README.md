@@ -8,30 +8,42 @@ Aplicação web responsiva voltada para **Personal Trainers e Alunos**, com o ma
 
 ```text
 vitapulse/
-├── index.html                  # Entrada: escolher "Sou Aluno" ou "Sou Personal"
+├── index.html                  # Entrada: criar conta de Personal, entrar com código, treinar sozinho ou ver demonstração
 ├── aluno.html                  # App do Aluno (Hoje, Treino, Nutrição, Medidas, Relatórios, Perfil)
-├── personal.html               # App do Personal (Alunos, Prescrever, Avaliações, Relatórios, Convites)
-├── landing.html                # Landing Page comercial (5,00 € Aluno / 7,00 €/mês Personal)
-├── css/
-│   ├── app.css                 # Estilo das duas versões do app (claro/escuro)
-│   └── style.css               # Estilo da landing page e dos manuais
+├── personal.html               # App do Personal (Alunos, Prescrever, Avaliações, Relatórios, Alunos & conta)
+├── landing.html                # Página de apresentação
+├── manifest.webmanifest        # App instalável (PWA)
+├── sw.js                       # Funciona sem internet
+├── firestore.rules             # Regras de segurança do Firestore (colar na consola do Firebase)
+├── css/app.css · css/style.css
 ├── js/
-│   ├── data.js                 # Dados de demonstração, ilustrações e persistência (localStorage)
-│   ├── common.js               # Cálculos, gráficos SVG, Kango e funções partilhadas
-│   ├── aluno.js                # Lógica da versão Aluno
-│   └── personal.js             # Lógica da versão Personal
-├── assets/
-│   └── kango.png               # Mascote oficial Kango 3D
-├── docs/
-│   ├── manual.html             # Central de Manuais
-│   ├── manual-aluno.html       # Manual do Aluno
-│   └── manual-personal.html    # Manual do Personal Trainer
-├── .gitignore
-├── LICENSE
-└── README.md
+│   ├── data.js                 # Estado, dados de demonstração e ilustrações
+│   ├── cloud.js                # Sincronização Firebase + códigos de acesso (FB_CONFIG fica aqui)
+│   ├── common.js               # Cálculos, gráficos SVG, Kango, instalação
+│   ├── aluno.js · personal.js
+├── icons/                      # Ícones do app (Kango)
+├── assets/                     # kango.png, aluno.svg
+└── docs/                       # Manuais
 ```
 
-> As duas versões partilham os mesmos dados no navegador: o que o Personal prescreve em `personal.html` aparece para o aluno em `aluno.html`.
+## Como funciona
+
+- **Personal** cria a conta, cadastra alunos, monta treino e dieta e gera para cada aluno um **código de acesso / QR** (válido 7 dias).
+- **Aluno** entra com o código (ou pelo link do WhatsApp) e recebe o plano; o que marca, regista e mede volta para o Personal.
+- Também dá para **treinar sozinho**; ao vincular mais tarde, os registos vão junto.
+- Cada aparelho entra de forma anónima no Firebase; os dados ficam em `trainers/{id}` e só os aparelhos ligados os veem (ver `firestore.rules`).
+
+## Ligar a nuvem (Firebase)
+
+1. Em <https://console.firebase.google.com> crie o projeto **vitapulse** (o Google Analytics é opcional).
+2. **Authentication → Começar → Método de login → Anónimo → Ativar.**
+3. **Authentication → Definições → Domínios autorizados → Adicionar** `impactforce.pt` (e `zazzouneto.github.io`).
+4. **Firestore Database → Criar base de dados** (modo de produção, região `europe-west`).
+5. **Firestore → Regras:** cole o conteúdo de `firestore.rules` e clique em **Publicar**.
+6. **Definições do projeto → As suas apps → Web (</>)**, registe a app e copie o objeto `firebaseConfig` para `FB_CONFIG` em `js/cloud.js`.
+
+Sem `FB_CONFIG` o app funciona só no aparelho (contas locais e demonstração).
+
 
 ---
 
